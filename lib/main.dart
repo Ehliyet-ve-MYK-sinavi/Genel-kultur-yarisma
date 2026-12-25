@@ -8,7 +8,7 @@ void main() {
   runApp(const GenelKulturApp());
 }
 
-const String firebaseDbUrl = 'https://firebaseio.com';
+const String dbUrl = 'https://firebaseio.com';
 
 class GenelKulturApp extends StatelessWidget {
   const GenelKulturApp({super.key});
@@ -18,206 +18,48 @@ class GenelKulturApp extends StatelessWidget {
     return MaterialApp(
       title: 'Genel Kültür Yarışması',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: ThemeData.dark(useMaterial3: true),
       home: const AnaSayfa(),
     );
   }
 }
 
-class Soru {
-  final String soru;
-  final List<String> secenekler;
-  final int dogruIndex;
-
-  const Soru({
-    required this.soru,
-    required this.secenekler,
-    required this.dogruIndex,
-  });
-}
-
-const List<Soru> soruHavuzu = [
-  Soru(
-    soru: 'Türkiye\'nin yüzölçümü bakımından en büyük ili hangisidir?',
-    secenekler: ['Ankara', 'Konya', 'Sivas', 'Erzurum'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'İstiklal Marşı\'nın bestecisi kimdir?',
-    secenekler: ['Mehmet Akif Ersoy', 'Osman Zeki Üngör', 'Cemal Reşit Rey', 'Adnan Saygun'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Güneş sistemindeki en büyük gezegen hangisidir?',
-    secenekler: ['Satürn', 'Neptün', 'Jüpiter', 'Uranüs'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Mona Lisa tablosu hangi müzede sergilenmektedir?',
-    secenekler: ['British Museum', 'Louvre Müzesi', 'Prado Müzesi', 'Vatikan Müzesi'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Periyodik tabloda "Au" sembolü hangi elementi temsil eder?',
-    secenekler: ['Gümüş', 'Bakır', 'Altın', 'Alüminyum'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Suç ve Ceza romanının yazarı kimdir?',
-    secenekler: ['Lev Tolstoy', 'Fyodor Dostoyevski', 'Anton Çehov', 'Maksim Gorki'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Türkiye\'nin en yüksek dağı hangisidir?',
-    secenekler: ['Erciyes Dağı', 'Kaçkar Dağı', 'Ağrı Dağı', 'Uludağ'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'İnsan vücudundaki en büyük organ hangisidir?',
-    secenekler: ['Karaciğer', 'Akciğer', 'Deri', 'Beyin'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Telefonun icadı kime aittir?',
-    secenekler: ['Thomas Edison', 'Nikola Tesla', 'Alexander Graham Bell', 'Guglielmo Marconi'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Dünyanın en uzun nehri hangisidir?',
-    secenekler: ['Amazon', 'Nil', 'Yangtze', 'Mississippi'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Hangisi bir iç denizdir?',
-    secenekler: ['Ege Denizi', 'Karadeniz', 'Marmara Denizi', 'Akdeniz'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Nobel Edebiyat Ödülü alan ilk Türk yazar kimdir?',
-    secenekler: ['Yaşar Kemal', 'Orhan Pamuk', 'Aziz Nesin', 'Sabahattin Ali'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Bir futbol maçında her takımda sahada kaç oyuncu bulunur?',
-    secenekler: ['9', '10', '11', '12'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Osmanlı Devleti\'nin kurucusu kimdir?',
-    secenekler: ['Orhan Gazi', 'Osman Gazi', 'Ertuğrul Gazi', 'I. Murad'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Japonya\'nın başkenti neresidir?',
-    secenekler: ['Osaka', 'Kyoto', 'Tokyo', 'Hiroşima'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Hangi gezegen "Kızıl Gezegen" olarak bilinir?',
-    secenekler: ['Venüs', 'Mars', 'Merkür', 'Jüpiter'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Türkiye Cumhuriyeti kaç yılında ilan edilmiştir?',
-    secenekler: ['1920', '1921', '1922', '1923'],
-    dogruIndex: 3,
-  ),
-  Soru(
-    soru: 'Alternatif akımı geliştiren ünlü mucit kimdir?',
-    secenekler: ['Nikola Tesla', 'Isaac Newton', 'Albert Einstein', 'Galileo Galilei'],
-    dogruIndex: 0,
-  ),
-  Soru(
-    soru: 'Dünyanın en kalabalık ülkesi hangisidir?',
-    secenekler: ['Çin', 'Hindistan', 'ABD', 'Endonezya'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Sinekli Bakkal romanının yazarı kimdir?',
-    secenekler: ['Halide Edib Adıvar', 'Reşat Nuri Güntekin', 'Yakup Kadri Karaosmanoğlu', 'Peyami Safa'],
-    dogruIndex: 0,
-  ),
-  Soru(
-    soru: 'Hangisi Türkiye\'nin komşusu değildir?',
-    secenekler: ['Bulgaristan', 'Gürcistan', 'Romanya', 'İran'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Bir yılda kaç hafta vardır?',
-    secenekler: ['48', '50', '52', '54'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Atatürk\'ün doğum yılı nedir?',
-    secenekler: ['1880', '1881', '1882', '1883'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Hangi vitamin güneş ışığından sentezlenir?',
-    secenekler: ['A Vitamini', 'B12 Vitamini', 'C Vitamini', 'D Vitamini'],
-    dogruIndex: 3,
-  ),
-  Soru(
-    soru: 'İnce Memed romanının yazarı kimdir?',
-    secenekler: ['Yaşar Kemal', 'Orhan Kemal', 'Kemal Tahir', 'Fakir Baykurt'],
-    dogruIndex: 0,
-  ),
-  Soru(
-    soru: 'Avrupa ve Asya kıtalarını birbirine bağlayan ilimiz hangisidir?',
-    secenekler: ['Çanakkale', 'İstanbul', 'İzmir', 'Kocaeli'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Kan grubu "0 Rh(-)" olan bir kişi kimlere kan verebilir?',
-    secenekler: ['Sadece 0 grubuna', 'Sadece Rh(-) olanlara', 'Tüm kan gruplarına', 'Sadece AB grubuna'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Dünyanın doğal uydusu nedir?',
-    secenekler: ['Güneş', 'Ay', 'Mars', 'Kutup Yıldızı'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Hangi hayvan memeli değildir?',
-    secenekler: ['Yarasa', 'Balina', 'Penguen', 'Yunus'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Satrançta kaç kare vardır?',
-    secenekler: ['32', '48', '64', '81'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Çalıkuşu romanının başkahramanı kimdir?',
-    secenekler: ['Bihter', 'Feride', 'Zehra', 'Nihal'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Türkiye\'nin en büyük gölü hangisidir?',
-    secenekler: ['Tuz Gölü', 'Beyşehir Gölü', 'Van Gölü', 'Eğirdir Gölü'],
-    dogruIndex: 2,
-  ),
-  Soru(
-    soru: 'Suyun kimyasal formülü nedir?',
-    secenekler: ['CO2', 'H2O', 'O2', 'NaCl'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Olimpiyat halkaları kaç tanedir?',
-    secenekler: ['4', '5', '6', '7'],
-    dogruIndex: 1,
-  ),
-  Soru(
-    soru: 'Dede Korkut Hikayeleri hangi edebi döneme aittir?',
-    secenekler: ['Tanzimat', 'Servet-i Fünun', 'Destan Döneminden Halk Hikayesine Geçiş', 'Cumhuriyet'],
-    dogruIndex: 2,
-  ),
+const List<Map<String, dynamic>> sorular = [
+  {'s': 'Türkiye\'nin yüzölçümü en büyük ili hangisidir?', 'c': ['Ankara', 'Konya', 'Sivas', 'Erzurum'], 'd': 1},
+  {'s': 'İstiklal Marşı\'nın bestecisi kimdir?', 'c': ['Mehmet Akif Ersoy', 'Osman Zeki Üngör', 'Cemal Reşit Rey', 'Adnan Saygun'], 'd': 1},
+  {'s': 'Güneş sistemindeki en büyük gezegen hangisidir?', 'c': ['Satürn', 'Neptün', 'Jüpiter', 'Uranüs'], 'd': 2},
+  {'s': 'Mona Lisa tablosu hangi müzededir?', 'c': ['British Museum', 'Louvre Müzesi', 'Prado Müzesi', 'Vatikan Müzesi'], 'd': 1},
+  {'s': 'Periyodik tabloda Au hangi elementtir?', 'c': ['Gümüş', 'Bakır', 'Altın', 'Alüminyum'], 'd': 2},
+  {'s': 'Suç ve Ceza romanının yazarı kimdir?', 'c': ['Tolstoy', 'Dostoyevski', 'Çehov', 'Gorki'], 'd': 1},
+  {'s': 'Türkiye\'nin en yüksek dağı hangisidir?', 'c': ['Erciyes', 'Kaçkar', 'Ağrı Dağı', 'Uludağ'], 'd': 2},
+  {'s': 'İnsan vücudundaki en büyük organ hangisidir?', 'c': ['Karaciğer', 'Akciğer', 'Deri', 'Beyin'], 'd': 2},
+  {'s': 'Telefonun icadı kime aittir?', 'c': ['Edison', 'Tesla', 'Graham Bell', 'Marconi'], 'd': 2},
+  {'s': 'Dünyanın en uzun nehri hangisidir?', 'c': ['Amazon', 'Nil', 'Yangtze', 'Mississippi'], 'd': 1},
+  {'s': 'Hangisi bir iç denizdir?', 'c': ['Ege', 'Karadeniz', 'Marmara', 'Akdeniz'], 'd': 2},
+  {'s': 'Nobel Edebiyat Ödülü alan ilk Türk yazar kimdir?', 'c': ['Yaşar Kemal', 'Orhan Pamuk', 'Aziz Nesin', 'Sabahattin Ali'], 'd': 1},
+  {'s': 'Futbolda bir takımda sahada kaç oyuncu olur?', 'c': ['9', '10', '11', '12'], 'd': 2},
+  {'s': 'Osmanlı Devleti\'nin kurucusu kimdir?', 'c': ['Orhan Gazi', 'Osman Gazi', 'Ertuğrul Gazi', 'I. Murad'], 'd': 1},
+  {'s': 'Japonya\'nın başkenti neresidir?', 'c': ['Osaka', 'Kyoto', 'Tokyo', 'Hiroşima'], 'd': 2},
+  {'s': 'Kızıl Gezegen olarak bilinen gezegen hangisidir?', 'c': ['Venüs', 'Mars', 'Merkür', 'Jüpiter'], 'd': 1},
+  {'s': 'Cumhuriyet kaç yılında ilan edilmiştir?', 'c': ['1920', '1921', '1922', '1923'], 'd': 3},
+  {'s': 'Alternatif akımı geliştiren mucit kimdir?', 'c': ['Nikola Tesla', 'Newton', 'Einstein', 'Galileo'], 'd': 0},
+  {'s': 'Dünyanın en kalabalık ülkesi hangisidir?', 'c': ['Çin', 'Hindistan', 'ABD', 'Endonezya'], 'd': 1},
+  {'s': 'Sinekli Bakkal romanının yazarı kimdir?', 'c': ['Halide Edib Adıvar', 'Reşat Nuri', 'Yakup Kadri', 'Peyami Safa'], 'd': 0},
+  {'s': 'Hangisi Türkiye\'nin komşusu değildir?', 'c': ['Bulgaristan', 'Gürcistan', 'Romanya', 'İran'], 'd': 2},
+  {'s': 'Bir yılda kaç hafta vardır?', 'c': ['48', '50', '52', '54'], 'd': 2},
+  {'s': 'Atatürk\'ün doğum yılı nedir?', 'c': ['1880', '1881', '1882', '1883'], 'd': 1},
+  {'s': 'Güneş ışığından sentezlenen vitamin hangisidir?', 'c': ['A', 'B12', 'C', 'D'], 'd': 3},
+  {'s': 'İnce Memed romanının yazarı kimdir?', 'c': ['Yaşar Kemal', 'Orhan Kemal', 'Kemal Tahir', 'Fakir Baykurt'], 'd': 0},
+  {'s': 'Avrupa ve Asya kıtalarını bağlayan ilimiz hangisidir?', 'c': ['Çanakkale', 'İstanbul', 'İzmir', 'Kocaeli'], 'd': 1},
+  {'s': '0 Rh(-) kan grubu kimlere kan verebilir?', 'c': ['Sadece 0', 'Sadece Rh(-)', 'Tüm gruplara', 'Sadece AB'], 'd': 2},
+  {'s': 'Dünyanın doğal uydusu nedir?', 'c': ['Güneş', 'Ay', 'Mars', 'Kutup Yıldızı'], 'd': 1},
+  {'s': 'Hangi hayvan memeli değildir?', 'c': ['Yarasa', 'Balina', 'Penguen', 'Yunus'], 'd': 2},
+  {'s': 'Satrançta kaç kare vardır?', 'c': ['32', '48', '64', '81'], 'd': 2},
+  {'s': 'Çalıkuşu romanının başkahramanı kimdir?', 'c': ['Bihter', 'Feride', 'Zehra', 'Nihal'], 'd': 1},
+  {'s': 'Türkiye\'nin en büyük gölü hangisidir?', 'c': ['Tuz Gölü', 'Beyşehir Gölü', 'Van Gölü', 'Eğirdir Gölü'], 'd': 2},
+  {'s': 'Suyun kimyasal formülü nedir?', 'c': ['CO2', 'H2O', 'O2', 'NaCl'], 'd': 1},
+  {'s': 'Olimpiyat halkaları kaç tanedir?', 'c': ['4', '5', '6', '7'], 'd': 1},
+  {'s': 'Türkiye\'nin telefon alan kodu nedir?', 'c': ['+44', '+49', '+90', '+33'], 'd': 2},
 ];
 
 class AnaSayfa extends StatefulWidget {
@@ -228,95 +70,51 @@ class AnaSayfa extends StatefulWidget {
 }
 
 class _AnaSayfaState extends State<AnaSayfa> {
-  final TextEditingController _isimController = TextEditingController();
+  final isimCtrl = TextEditingController();
 
-  void _oyunaBasla() {
-    final girilen = _isimController.text.trim();
-    if (girilen.isEmpty) {
+  void basla() {
+    final ad = isimCtrl.text.trim();
+    if (ad.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Lütfen yarışmaya başlamadan önce adınızı girin.')),
+        const SnackBar(content: Text('Lütfen adınızı girin.')),
       );
       return;
     }
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => OyunEkrani(kullaniciAdi: girilen),
-      ),
+      MaterialPageRoute(builder: (_) => OyunEkrani(ad: ad)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Genel Kültür Yarışması'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.leaderboard),
-            tooltip: 'Liderlik Tablosu',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const LiderlikTablosuEkrani()),
-              );
-            },
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Genel Kültür Yarışması'), centerTitle: true),
       body: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.emoji_events, size: 90, color: Colors.amber),
+            const Icon(Icons.emoji_events, size: 80, color: Colors.amber),
             const SizedBox(height: 16),
-            const Text(
-              'Bilgini Test Et, Zirveye Çık!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Her oyunda 10 rastgele soru sorulur. Puanın canlı liderlik tablosuna kaydedilir.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 32),
+            const Text('Bilgini Test Et!', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 24),
             TextField(
-              controller: _isimController,
-              decoration: InputDecoration(
-                labelText: 'Yarışmacı Adınız',
-                prefixIcon: const Icon(Icons.person),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+              controller: isimCtrl,
+              decoration: const InputDecoration(labelText: 'Yarışmacı Adınız', border: OutlineInputBorder()),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: _oyunaBasla,
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('Yarışmaya Başla', style: TextStyle(fontSize: 18)),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: basla,
+              style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
+              child: const Text('Yarışmaya Başla', style: TextStyle(fontSize: 18)),
             ),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LiderlikTablosuEkrani()),
-                );
-              },
-              icon: const Icon(Icons.leaderboard),
-              label: const Text('Canlı Liderlik Tablosu'),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
+            OutlinedButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiderlikEkrani())),
+              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+              child: const Text('Liderlik Tablosu'),
             ),
           ],
         ),
@@ -326,3 +124,129 @@ class _AnaSayfaState extends State<AnaSayfa> {
 }
 
 class OyunEkrani extends StatefulWidget {
+  final String ad;
+  const OyunEkrani({super.key, required this.ad});
+
+  @override
+  State<OyunEkrani> createState() => _OyunEkraniState();
+}
+
+class _OyunEkraniState extends State<OyunEkrani> {
+  late List<Map<String, dynamic>> liste;
+  int idx = 0;
+  int puan = 0;
+  int? secilen;
+  bool kilit = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final k = List<Map<String, dynamic>>.from(sorular)..shuffle(Random());
+    liste = k.take(10).toList();
+  }
+
+  void sec(int i) {
+    if (kilit) return;
+    setState(() {
+      secilen = i;
+      kilit = true;
+      if (i == liste[idx]['d']) puan += 10;
+    });
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (!mounted) return;
+      if (idx < liste.length - 1) {
+        setState(() {
+          idx++;
+          secilen = null;
+          kilit = false;
+        });
+      } else {
+        bitir();
+      }
+    });
+  }
+
+  Future<void> bitir() async {
+    try {
+      await http.post(
+        Uri.parse('$dbUrl/skorlar.json'),
+        body: jsonEncode({'isim': widget.ad, 'puan': puan}),
+      );
+    } catch (_) {}
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        title: const Text('Oyun Bitti!'),
+        content: Text('${widget.ad}, Puanınız: $puan / 100'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text('Ana Sayfa'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = liste[idx];
+    final secenekler = List<String>.from(s['c']);
+    return Scaffold(
+      appBar: AppBar(title: Text('Soru ${idx + 1}/10  |  Puan: $puan')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(s['s'], style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            const SizedBox(height: 20),
+            for (int i = 0; i < secenekler.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ElevatedButton(
+                  onPressed: () => sec(i),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    backgroundColor: !kilit ? null : (i == s['d'] ? Colors.green : (i == secilen ? Colors.red : null)),
+                  ),
+                  child: Text(secenekler[i], style: const TextStyle(fontSize: 16)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LiderlikEkrani extends StatefulWidget {
+  const LiderlikEkrani({super.key});
+
+  @override
+  State<LiderlikEkrani> createState() => _LiderlikEkraniState();
+}
+
+class _LiderlikEkraniState extends State<LiderlikEkrani> {
+  List<Map<String, dynamic>> skorlar = [];
+  bool yukleniyor = true;
+
+  @override
+  void initState() {
+    super.initState();
+    yukle();
+  }
+
+  Future<void> yukle() async {
+    try {
+      final res = await http.get(Uri.parse('$dbUrl/skorlar.json'));
