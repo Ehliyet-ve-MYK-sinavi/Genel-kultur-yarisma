@@ -8,8 +8,7 @@ void main() {
   runApp(const GenelKulturApp());
 }
 
-const String firebaseDbUrl =
-    'https://firebaseio.com';
+const String firebaseDbUrl = 'https://firebaseio.com';
 
 class GenelKulturApp extends StatelessWidget {
   const GenelKulturApp({super.key});
@@ -130,7 +129,7 @@ const List<Soru> soruHavuzu = [
     dogruIndex: 3,
   ),
   Soru(
-    soru: 'Elektriği icat eden veya alternatif akımı geliştiren ünlü mucit kimdir?',
+    soru: 'Alternatif akımı geliştiren ünlü mucit kimdir?',
     secenekler: ['Nikola Tesla', 'Isaac Newton', 'Albert Einstein', 'Galileo Galilei'],
     dogruIndex: 0,
   ),
@@ -180,7 +179,7 @@ const List<Soru> soruHavuzu = [
     dogruIndex: 2,
   ),
   Soru(
-    soru: 'Dünyanın uydusu nedir?',
+    soru: 'Dünyanın doğal uydusu nedir?',
     secenekler: ['Güneş', 'Ay', 'Mars', 'Kutup Yıldızı'],
     dogruIndex: 1,
   ),
@@ -230,7 +229,6 @@ class AnaSayfa extends StatefulWidget {
 
 class _AnaSayfaState extends State<AnaSayfa> {
   final TextEditingController _isimController = TextEditingController();
-  String _kullaniciAdi = '';
 
   void _oyunaBasla() {
     final girilen = _isimController.text.trim();
@@ -240,13 +238,10 @@ class _AnaSayfaState extends State<AnaSayfa> {
       );
       return;
     }
-    setState(() {
-      _kullaniciAdi = girilen;
-    });
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => OyunEkrani(kullaniciAdi: _kullaniciAdi),
+        builder: (context) => OyunEkrani(kullaniciAdi: girilen),
       ),
     );
   }
@@ -320,3 +315,14 @@ class _AnaSayfaState extends State<AnaSayfa> {
               label: const Text('Canlı Liderlik Tablosu'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class OyunEkrani extends StatefulWidget {
