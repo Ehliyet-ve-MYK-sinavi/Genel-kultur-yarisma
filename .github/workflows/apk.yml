@@ -22,11 +22,18 @@ jobs:
       - name: Flutter Kur
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.24.5'
           channel: 'stable'
 
       - name: Eksik Android Dosyalarini Olustur
         run: flutter create --platforms=android --project-name genel_kultur_yarisma .
+
+      - name: Android Surumlerini Guncelle
+        run: |
+          sed -i 's/id "org.jetbrains.kotlin.android" version "1.7.10"/id "org.jetbrains.kotlin.android" version "2.0.21"/g' android/settings.gradle || true
+          sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "2.0.21"/g' android/settings.gradle || true
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle || true
 
       - name: Paketleri Yukle
         run: flutter pub get
