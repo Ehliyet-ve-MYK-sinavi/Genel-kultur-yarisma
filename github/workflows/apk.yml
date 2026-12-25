@@ -1,0 +1,58 @@
+name: Otomatik APK Olustur
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java Kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Flutter Kurulumu
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Temiz Proje ve Paket Kurulumu
+        run: |
+          mkdir yedek
+          cp -r lib yedek/
+          rm -rf android ios web linux macos windows test pubspec.yaml pubspec.lock
+          flutter create --org com.genelkultur --project-name genel_kultur .
+          rm -rf lib
+          cp -r yedek/lib .
+          rm -rf yedek
+          flutter pub add http
+          flutter pub add google_mobile_ads
+
+      - name: AndroidManifest ve Izin Ayarlari
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f:
+              content = f.read()
+          content = content.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <application", 1)
+          content = content.replace("android:label=\"genel_kultur\"", "android:label=\"Genel Kültür Yarışması\"")
+          meta = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3940256099942544~3347511713\"/>\n    </application>"
+          content = content.replace("</application>", meta)
+          with open(path, "w") as f:
+              f.write(content)
+          '
+
+      - name: APK Derle
+        run: flutter build apk --release
+
+      - name: APK Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Genel-Kultur-Yarisma-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
