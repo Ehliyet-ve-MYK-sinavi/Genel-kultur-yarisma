@@ -26,7 +26,7 @@ jobs:
           channel: 'stable'
 
       - name: Eksik Android Dosyalarini Olustur
-        run: flutter create --platforms=android .
+        run: flutter create --platforms=android --project-name genel_kultur_yarisma .
 
       - name: Paketleri Yukle
         run: flutter pub get
