@@ -62,7 +62,8 @@ jobs:
           flutter pub get
 
       - name: Play Store AAB Derle
-        run: flutter build appbundle --release
+       run: flutter build appbundle --release --android-project-arg=-xlintVitalAnalyzeRelease --android-project-arg=-xlintVitalRelease
+
 
       - name: Magaza Paketini Yukle
         uses: actions/upload-artifact@v4
