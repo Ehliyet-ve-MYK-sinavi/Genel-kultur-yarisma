@@ -42,20 +42,8 @@ jobs:
       - name: Imza Anahtari Olustur ve Yapilandir
         run: |
           keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload -storepass genelKultur2026 -keypass genelKultur2026 -dname "CN=Genel Kultur, OU=App, O=Developer, L=Mugla, S=Mugla, C=TR"
-          cat <<EOF > android/key.properties
-          storePassword=genelKultur2026
-          keyPassword=genelKultur2026
-          keyAlias=upload
-          storeFile=upload-keystore.jks
-          EOF
-          python3 -c '
-          p = "android/app/build.gradle"
-          t = open(p).read()
-          prop = "\ndef keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n"
-          sig = "\n        release {\n            keyAlias keystoreProperties[\"keyAlias\"]\n            keyPassword keystoreProperties[\"keyPassword\"]\n            storeFile keystoreProperties[\"storeFile\"] ? file(keystoreProperties[\"storeFile\"]) : null\n            storePassword keystoreProperties[\"storePassword\"]\n        }\n"
-          t = prop + t.replace("signingConfigs {", "signingConfigs {" + sig).replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release").replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")")
-          open(p, "w").write(t)
-          '
+          printf "storePassword=genelKultur2026\nkeyPassword=genelKultur2026\nkeyAlias=upload\nstoreFile=upload-keystore.jks\n" > android/key.properties
+          python3 -c 'p="android/app/build.gradle"; t=open(p).read(); prop="\ndef keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n"; sig="\n        release {\n            keyAlias keystoreProperties[\"keyAlias\"]\n            keyPassword keystoreProperties[\"keyPassword\"]\n            storeFile keystoreProperties[\"storeFile\"] ? file(keystoreProperties[\"storeFile\"]) : null\n            storePassword keystoreProperties[\"storePassword\"]\n        }\n"; t=prop+t.replace("signingConfigs {", "signingConfigs {"+sig).replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release").replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")"); open(p,"w").write(t)'
 
       - name: Paketleri Yukle
         run: flutter pub get
