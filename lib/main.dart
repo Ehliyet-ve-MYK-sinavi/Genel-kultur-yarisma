@@ -16,10 +16,10 @@ void main() async {
 
 // --- YÜKSEK GELİRLİ 3'LÜ REKLAM YÖNETİCİSİ ---
 class ReklamYoneticisi {
-  // Yayın aşamasında buradaki test kimliklerini kendi AdMob birim kimliklerinizle değiştireceksiniz
-  static const String bannerId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String gecisId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String odulluId = 'ca-app-pub-3940256099942544/5224354917';
+  // Yayın aşamasında buradaki test kimliklerini kendi AdMob birim kimliklerinizle değişti
+  static const String bannerId = 'ca-app-pub-1882044130246717/8509922970';
+  static const String gecisId = 'ca-app-pub-1882044130246717/5152811094';
+  static const String odulluId = 'ca-app-pub-1882044130246717/1854207259';
 
   static InterstitialAd? _gecisReklami;
   static RewardedAd? _odulluReklam;
