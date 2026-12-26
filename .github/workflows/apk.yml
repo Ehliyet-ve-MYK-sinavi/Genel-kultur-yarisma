@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Play Store AAB
 
 on:
   push:
@@ -8,44 +8,66 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Depoyu Cek
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Java Kur
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Flutter Kur
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
           channel: 'stable'
 
       - name: Eksik Android Dosyalarini Olustur
-        run: flutter create --platforms=android --project-name genel_kultur_yarisma .
+        run: flutter create --platforms=android --org com.genelkultur.yarisma .
 
-      - name: Android Surumlerini Guncelle
+      - name: Android Surumlerini ve AdMob Kimligini Guncelle
         run: |
-          sed -i 's/id "org.jetbrains.kotlin.android" version "1.7.10"/id "org.jetbrains.kotlin.android" version "2.0.21"/g' android/settings.gradle || true
-          sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "2.0.21"/g' android/settings.gradle || true
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/g' android/app/build.gradle || true
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle || true
+          sed -i 's/id "org.jetbrains.kotlin.android" version "1.7.10"/id "org.jetbrains.kotlin.android" version "1.9.22"/g' android/settings.gradle || true
+          sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "1.9.22"/g' android/settings.gradle || true
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
           sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1882044130246717~6075331329"/></application>|g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="Genel Kültür Yarışması"/g' android/app/src/main/AndroidManifest.xml
 
+      - name: Uygulama Logosu ve Play Store Ikonu Hazirla
+        run: |
+          LOGO_FILE=$(ls IMG_20261226_* logo.* 2>/dev/null | head -n 1)
+          if [ -n "$LOGO_FILE" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            convert "$LOGO_FILE" -gravity center -crop 1:1 +repage -resize 512x512 play_store_icon_512.png
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp play_store_icon_512.png "$dir/ic_launcher.png"
+            done
+          fi
 
+      - name: Imza Anahtari Olustur ve Yapilandir
+        run: |
+          keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload -storepass genelKultur2026 -keypass genelKultur2026 -dname "CN=Genel Kultur, OU=App, O=Developer, L=Mugla, S=Mugla, C=TR"
+          cat <<EOF > android/key.properties
+          storePassword=genelKultur2026
+          keyPassword=genelKultur2026
+          keyAlias=upload
+          storeFile=upload-keystore.jks
+          EOF
+          python3 -c '
+          p = "android/app/build.gradle"
+          t = open(p).read()
+          prop = "\ndef keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n"
+          sig = "\n        release {\n            keyAlias keystoreProperties[\"keyAlias\"]\n            keyPassword keystoreProperties[\"keyPassword\"]\n            storeFile keystoreProperties[\"storeFile\"] ? file(keystoreProperties[\"storeFile\"]) : null\n            storePassword keystoreProperties[\"storePassword\"]\n        }\n"
+          t = prop + t.replace("signingConfigs {", "signingConfigs {" + sig).replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release").replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")")
+          open(p, "w").write(t)
+          '
 
       - name: Paketleri Yukle
         run: flutter pub get
 
-      - name: APK Derle
-        run: flutter build apk --release
+      - name: Play Store AAB Derle
+        run: flutter build appbundle --release
 
-      - name: APK Yukle
+      - name: Magaza Paketini Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: genel-kultur-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: google-play-magaza-paketi
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            android/app/upload-keystore.jks
+            play_store_icon_512.png
