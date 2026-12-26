@@ -20,19 +20,11 @@ jobs:
         with:
           channel: 'stable'
 
-
-
-
       - name: Eksik Android Dosyalarini Olustur
         run: flutter create --platforms=android --org com.genelkultur.yarisma --project-name genel_kultur_yarisma .
 
-
       - name: Android Surumlerini ve AdMob Kimligini Guncelle
         run: |
-          sed -i 's/id "org.jetbrains.kotlin.android" version "1.7.10"/id "org.jetbrains.kotlin.android" version "1.9.22"/g' android/settings.gradle || true
-          sed -i 's/id "org.jetbrains.kotlin.android" version "1.8.22"/id "org.jetbrains.kotlin.android" version "1.9.22"/g' android/settings.gradle || true
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle || true
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
           sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1882044130246717~6075331329"/></application>|g' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:label="[^"]*"/android:label="Genel Kültür Yarışması"/g' android/app/src/main/AndroidManifest.xml
 
@@ -47,23 +39,19 @@ jobs:
             done
           fi
 
-      - name: Imza Anahtari Olustur ve Yapilandir
+      - name: Imza Anahtari ve Gradle Ayarlari
         run: |
           keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload -storepass genelKultur2026 -keypass genelKultur2026 -dname "CN=Genel Kultur, OU=App, O=Developer, L=Mugla, S=Mugla, C=TR"
           printf "storePassword=genelKultur2026\nkeyPassword=genelKultur2026\nkeyAlias=upload\nstoreFile=upload-keystore.jks\n" > android/key.properties
-                       python3 -c 'import os; kts=os.path.exists("android/app/build.gradle.kts"); p="android/app/build.gradle.kts" if kts else "android/app/build.gradle"; t=open(p).read().replace("flutter.minSdkVersion", "21"); prop="import java.util.Properties\nimport java.io.FileInputStream\nval keystoreProperties = Properties()\nval keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(FileInputStream(keystorePropertiesFile)) }\n" if kts else "def keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n"; blk="    signingConfigs {\n        create(\"release\") {\n            keyAlias = keystoreProperties.getProperty(\"keyAlias\")\n            keyPassword = keystoreProperties.getProperty(\"keyPassword\")\n            storeFile = keystoreProperties.getProperty(\"storeFile\")?.let { file(it) }\n            storePassword = keystoreProperties.getProperty(\"storePassword\")\n        }\n    }\n    buildTypes {" if kts else "    signingConfigs {\n        release {\n            keyAlias keystoreProperties[\"keyAlias\"]\n            keyPassword keystoreProperties[\"keyPassword\"]\n            storeFile keystoreProperties[\"storeFile\"] ? file(keystoreProperties[\"storeFile\"]) : null\n            storePassword keystoreProperties[\"storePassword\"]\n        }\n    }\n    buildTypes {"; t=prop+t.replace("buildTypes {", blk).replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")").replace("signingConfig signingConfigs.debug", "signingConfig signingConfigs.release"); open(p,"w").write(t)'
-       
+          python3 -c 'p="android/app/build.gradle.kts"; t=open(p).read().replace("flutter.minSdkVersion", "21"); prop="import java.util.Properties\nimport java.io.FileInputStream\nval keystoreProperties = Properties()\nval keystorePropertiesFile = rootProject.file(\"key.properties\")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(FileInputStream(keystorePropertiesFile)) }\n"; blk="    signingConfigs {\n        create(\"release\") {\n            keyAlias = keystoreProperties.getProperty(\"keyAlias\")\n            keyPassword = keystoreProperties.getProperty(\"keyPassword\")\n            storeFile = keystoreProperties.getProperty(\"storeFile\")?.let { file(it) }\n            storePassword = keystoreProperties.getProperty(\"storePassword\")\n        }\n    }\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n    buildTypes {"; t=prop+t.replace("buildTypes {", blk).replace("signingConfig = signingConfigs.getByName(\"debug\")", "signingConfig = signingConfigs.getByName(\"release\")"); open(p,"w").write(t)'
 
-
-        
       - name: Paketleri Yukle
         run: |
           sed -i 's/google_mobile_ads:.*/google_mobile_ads: ^9.3.0/g' pubspec.yaml
           flutter pub get
 
       - name: Play Store AAB Derle
-       run: flutter build appbundle --release --android-project-arg=-xlintVitalAnalyzeRelease --android-project-arg=-xlintVitalRelease
-
+        run: flutter build appbundle --release
 
       - name: Magaza Paketini Yukle
         uses: actions/upload-artifact@v4
